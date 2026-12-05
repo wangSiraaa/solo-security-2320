@@ -36,14 +36,41 @@
 ## 运行
 
 ```bash
-python3 -m unittest discover -s tests -v   # 15 项单元测试
-python3 run_demo.py                        # 生成 out/report.json + 4 条 wav
+python3 -m unittest discover -s tests -v   # 26 项单元测试
+PYTHONPATH=. python3 run_demo.py           # 生成 out/report.json + 4 条 wav
+PYTHONPATH=. python3 run_admission_scenarios.py  # 生成 out/admission_report.json
+PYTHONPATH=. python3 baseline_checks/original_slot.py
+PYTHONPATH=. python3 baseline_checks/near_board_recheck.py
 ```
 
 `run_demo.py` 输出：
 - `out/fixed/track_{A,B}.wav`  固定交付（宽余量课）
 - `out/onsite/track_{A,B}.wav` 现场核定（窄余量低频课）
 - `out/report.json`            两种模式 + 两类扰动复验的完整数值
+
+## 运行层：入场、合格证与实际播放（admission.py）
+
+`sonic_lab/admission.py` 在物理层之上加了一层**运行/排课**语义：
+
+- **合格证只覆盖核过的席**：`Certificate` 只证明某次（节目、板位、席对）通过；
+  班级被预约 ≠ 所有席都通过，未核过的席不继承合格证（`covers()`）。
+- **改板不悄悄改写旧证**：任何改动产生**新**合格证记录，旧证逐字保留；
+  `Certificate.supersedes` 单向指向旧证 id。
+- **原节目同一入口**：`PrepMaterial.entry_point == "original_program"`。
+- **准备材料**：由真实节目 + 板位 + 各学员实际可用的席（预约 + 同意）
+  + 本次校验得到；`device_preparation()` 分开列出已准备席与被请求但未核过的席。
+- **入场处**（`AdmissionDesk`）自己掌握实到、座位调整同意、播放许可；
+  实播前必须有合格证覆盖的席（或已交付的既有内容）。
+- **播放台账只增不改**：`PlaybackLedger` 无删除/改写 API；已交给在场人的声轨
+  **收不回**，原席在等待重测期间仍可继续听**既有内容**，新内容须等新证。
+- **共享现场窗口**（`OnSiteWindow`）：一段可测的现场时间，两个请求都在同一段内
+  排队；迟到放不下就**改约**，不硬塞。
+
+场景脚本 `run_admission_scenarios.py` 依次演示：旧约束复核 → 有座有证的普通班
+实办一课 → 只换一个合法但隔音不足的席（B1→B2）对比设备准备与实际播放 →
+恢复原计划只撤一人许可 → 无障碍换席 + 听力辅助核验共享窗口 → 证据迟到又叠板位
+变动的真实课单（实播、座位、时间占用、无法兑现的一项）。
+
 
 ## 目录
 
@@ -54,6 +81,9 @@ sonic_lab/estimate.py    测试带 → 逐频带逐席串音上界（校准偏�
 sonic_lab/simulator.py   独立房间模拟器（响应集 B）→ 四席波形，分带分轨
 sonic_lab/schedule.py    合同测量、上界预测、排课求解、课件自动设计
 sonic_lab/pipeline.py    两种交付模式、扰动复验、音轨与报告
+sonic_lab/admission.py   合格证、准备材料、入场/播放台账、共享现场窗口与重测策略
 run_demo.py              演示驱动
-tests/test_sonic_lab.py  单元测试
+run_admission_scenarios.py 运行层场景（换席、撤许可、共享窗口、迟到课单）
+tests/test_sonic_lab.py  单元测试（物理层）
+tests/test_admission.py  单元测试（运行层）
 ```

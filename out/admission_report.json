@@ -1,0 +1,88 @@
+{
+  "session_id": "SEC-LATE",
+  "policy": "keep promise on already-certifiable layout",
+  "old_cert_kept_verbatim": "CERT-running-A1-B1",
+  "new_cert_supersedes": "CERT-running-A1-B1",
+  "entry_point": "original_program",
+  "actual_playback": {
+    "session_id": "SEC-LATE",
+    "entry_point": "original_program",
+    "records": [
+      {
+        "student": "stu-2001",
+        "seat": "A1",
+        "content": "lesson_existing_v1",
+        "start_min": 540.5
+      },
+      {
+        "student": "stu-2002",
+        "seat": "A1",
+        "content": "lesson_existing_v1",
+        "start_min": 540.5
+      }
+    ],
+    "seats_played": [
+      "A1"
+    ],
+    "delivered": 2
+  },
+  "seats": {
+    "stu-2001": "A1",
+    "stu-2002": "A1"
+  },
+  "on_site_window": {
+    "window": "shared-onsite-AM",
+    "interval_min": [
+      540.0,
+      570.0
+    ],
+    "capacity_min": 30.0,
+    "bookings": [
+      {
+        "label": "hearing-aid-verify(stu-2002)",
+        "student": "stu-2002",
+        "start_min": 540.0,
+        "duration_min": 8.0,
+        "accepted": true,
+        "note": "measured in shared window"
+      },
+      {
+        "label": "access-transfer-recheck(stu-2001)",
+        "student": "stu-2001",
+        "start_min": 548.0,
+        "duration_min": 6.0,
+        "accepted": true,
+        "note": "measured in shared window"
+      },
+      {
+        "label": "access-transfer-recheck(stu-2001) LATE",
+        "student": "stu-2001",
+        "start_min": 575.0,
+        "duration_min": 6.0,
+        "accepted": false,
+        "note": "arrival too late to fit shared window; rescheduled"
+      }
+    ],
+    "used_intervals": [
+      [
+        540.0,
+        548.0,
+        "hearing-aid-verify(stu-2002)"
+      ],
+      [
+        548.0,
+        554.0,
+        "access-transfer-recheck(stu-2001)"
+      ]
+    ],
+    "used_min": 14.0
+  },
+  "unfulfillable": {
+    "item": "stu-2001 accessibility seat-transfer to the new seat this morning",
+    "why": "seat-change evidence arrived 09:35 after the 09:30 shared window closed, and an extra board change (sealed->sealed/open) required a fresh whole-layout re-check",
+    "disposition": "rescheduled (改约 accepted by stu-2001); existing delivered audio kept, new content blocked pending certificate"
+  },
+  "eligible_existing_content_seats": [
+    "A1"
+  ]
+}
